@@ -1,0 +1,4 @@
+[console_scripts]
+bootstrap-cattle-forecast = scripts.bootstrap_sample_data:main
+cattle-forecast = cattle_market_forecast.cli:main
+run-cattle-dashboard = scripts.run_dashboard:main

@@ -1,0 +1,74 @@
+project:
+  name: cattle_market_forecast
+  timezone: America/Chicago
+  cache_dir: data/cache
+  storage_dir: data/storage
+  default_horizons: [1, 4, 12]
+  trend_threshold_pct: 0.02
+  trend_probability_floor: 0.55
+  target_series:
+    - feeder_cattle
+    - fed_cattle
+    - regional_cash
+  regions:
+    - Oklahoma City
+    - Nebraska
+    - Texas Panhandle
+    - Southern Plains
+    - Midwest
+
+sources:
+  nass:
+    enabled: true
+    api_key_env: NASS_API_KEY
+    endpoint: https://quickstats.nass.usda.gov/api/api_GET/
+  ams:
+    enabled: true
+    endpoint: https://mpr.datamart.ams.usda.gov/oms/api
+  ers:
+    enabled: true
+    report_urls: []
+  cme:
+    enabled: true
+    fallback_provider: yfinance
+    tickers:
+      live_cattle: LE=F
+      feeder_cattle: GF=F
+  fred:
+    enabled: true
+    series:
+      corn: CORNGRAINQ
+      usd_index: DTWEXBGS
+      rates: DGS10
+      cpi_beef: CUSR0000SEFG01
+  usdm:
+    enabled: true
+    source_url: https://droughtmonitor.unl.edu
+  eia:
+    enabled: true
+    api_key_env: EIA_API_KEY
+    series:
+      diesel: PET.EMD_EPD2D_PTE_NUS_DPG.W
+
+modeling:
+  seasonal_naive:
+    seasonal_period: 52
+  sarimax:
+    order: [1, 1, 1]
+    seasonal_order: [1, 0, 1, 52]
+  xgboost:
+    n_estimators: 500
+    max_depth: 6
+    learning_rate: 0.03
+  gru:
+    hidden_size: 64
+    num_layers: 2
+    dropout: 0.1
+    batch_size: 32
+    epochs: 20
+
+backtest:
+  initial_train_weeks: 156
+  step_weeks: 4
+  max_folds: 8
+  horizons: [1, 4, 12]

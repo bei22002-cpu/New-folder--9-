@@ -1,0 +1,116 @@
+Metadata-Version: 2.4
+Name: cattle-market-forecast
+Version: 0.1.0
+Summary: Cattle price and trend forecasting system using public data sources
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: requests>=2.31
+Requires-Dist: pyyaml>=6.0
+Provides-Extra: scientific
+Requires-Dist: numpy>=1.26; extra == "scientific"
+Requires-Dist: pandas>=2.2; extra == "scientific"
+Requires-Dist: scikit-learn>=1.4; extra == "scientific"
+Requires-Dist: statsmodels>=0.14; extra == "scientific"
+Requires-Dist: xgboost>=2.0; extra == "scientific"
+Requires-Dist: yfinance>=0.2.40; extra == "scientific"
+Requires-Dist: joblib>=1.4; extra == "scientific"
+Requires-Dist: streamlit>=1.36; extra == "scientific"
+Requires-Dist: plotly>=5.22; extra == "scientific"
+Provides-Extra: deep-learning
+Requires-Dist: torch>=2.2; extra == "deep-learning"
+Provides-Extra: prophet
+Requires-Dist: prophet>=1.1; extra == "prophet"
+Provides-Extra: forecasting
+Requires-Dist: pytorch-forecasting>=1.0; extra == "forecasting"
+Requires-Dist: lightning>=2.2; extra == "forecasting"
+Provides-Extra: dev
+Requires-Dist: pytest>=8.2; extra == "dev"
+Requires-Dist: ruff>=0.5; extra == "dev"
+Requires-Dist: mypy>=1.10; extra == "dev"
+
+# Cattle Market Forecast
+
+A modular cattle-market forecasting system with a pure-Python default runtime for offline use in constrained environments, plus optional scientific extras for richer modeling.
+
+## What this scaffold includes
+
+- Local SQLite caching with seeded sample data for immediate use
+- Feature engineering for seasonality, lags, rolling windows, spreads, basis, and macro/supply indicators
+- Baseline forecasts: seasonal naive, moving average, and linear trend
+- Walk-forward backtesting and evaluation metrics
+- A generated HTML dashboard report
+
+## Default regions
+
+The project defaults to a practical set of USDA AMS cash-market regions:
+
+- Oklahoma City
+- Nebraska
+- Texas Panhandle
+- Southern Plains
+- Midwest
+
+If you want different regions, update [config.yaml](config.yaml).
+
+## Notes on public data
+
+- USDA NASS Quick Stats requires a free API key.
+- CME historical data is often paywalled, so the project uses public delayed/historical substitutes such as Yahoo Finance tickers `LE=F` and `GF=F`.
+- USDA AMS, ERS, drought, and EIA coverage can be intermittent or region-specific; ingestion code is written to fail gracefully and reuse cached data when a source is unavailable.
+
+## Setup
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e .
+pip install -e .[dev]
+```
+
+If you want the heavier scientific stack later, install `pip install -e .[scientific,deep-learning,prophet,forecasting]` in a compatible Python 3.11+ environment.
+
+## Run
+
+Refresh data:
+
+```bash
+cattle-forecast refresh --config config.yaml
+```
+
+Seed sample data for offline development:
+
+```bash
+cattle-forecast bootstrap --config config.yaml
+```
+
+Backtest models:
+
+```bash
+cattle-forecast backtest --config config.yaml
+```
+
+Launch the dashboard:
+
+```bash
+cattle-forecast dashboard --config config.yaml
+```
+
+Helper scripts are also available under [scripts](scripts):
+
+- `python scripts/bootstrap_sample_data.py`
+- `python scripts/run_dashboard.py`
+
+## Project layout
+
+- [cattle_market_forecast/data_ingestion](cattle_market_forecast/data_ingestion) one module per data source
+- [cattle_market_forecast/features](cattle_market_forecast/features) feature pipeline
+- [cattle_market_forecast/models](cattle_market_forecast/models) baselines and deep learning models
+- [cattle_market_forecast/evaluation](cattle_market_forecast/evaluation) backtesting and metrics
+- [cattle_market_forecast/dashboard](cattle_market_forecast/dashboard) Streamlit app
+- [notebooks](notebooks) exploratory work
+
+## Next steps
+
+1. Populate `NASS_API_KEY` in your environment.
+2. Choose the final USDA AMS cash regions if you want different defaults.
+3. Run the refresh command once the data sources are enabled in your environment.
